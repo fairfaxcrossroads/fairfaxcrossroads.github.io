@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner &amp; Board Portal | Fairfax Crossroads</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#122b47">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=1.0.2">
+<style>
+  body{background:var(--bg)}
+  .shell{display:grid;grid-template-columns:230px 1fr;gap:28px;padding:32px 0 60px;align-items:start}
+  .side{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:10px;position:sticky;top:100px}
+  .side button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:6px;font:inherit;font-weight:600;color:#334b60;cursor:pointer}
+  .side button.on{background:var(--navy);color:#fff}
+  .side button .n{font-size:12px;background:#eef4f9;color:var(--blue);border-radius:10px;padding:0 7px}
+  .side button.on .n{background:#ffffff22;color:#fff}
+  .side hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .head h2{margin:0;font-size:26px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .stat .v{font-size:30px;font-weight:800;color:var(--navy)}
+  .stat .l{font-size:13px;color:var(--muted)}
+  .login{max-width:440px;margin:70px auto}
+  .drawer{position:fixed;inset:0;background:#0c223966;display:none;z-index:50}
+  .drawer.open{display:block}
+  .drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(620px,100%);background:#fff;overflow:auto;padding:28px;box-shadow:-10px 0 30px #0002}
+  .drawer h3{margin-top:0;color:var(--navy)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .toolbar input,.toolbar select{width:auto;padding:8px 10px;font-size:14px}
+  @media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:static;display:flex;flex-wrap:wrap;gap:4px}.side button{width:auto}.side hr{display:none}}
+</style>
+<script src="/assets/config.js?v=1.0.2"></script>
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+  <a class="brand" href="/"><span class="logo" aria-hidden="true">FC</span><span>FAIRFAX<br>CROSSROADS</span></a>
+  <nav class="main" style="display:flex;position:static;box-shadow:none;padding:0;flex-direction:row" aria-label="Portal">
+    <a href="/">Back to website</a>
+    <span id="who" class="small"></span>
+    <a href="#" id="signout" hidden>Sign out</a>
+  </nav>
+</div></header>
+
+<main class="wrap" id="main">
+  <!-- Sign-in -->
+  <div id="v-login" class="login" hidden>
+    <div class="card">
+      <div class="eyebrow dark">Owner &amp; Board Portal</div>
+      <h2 style="margin-top:6px">Sign in</h2>
+      <p class="muted">Use the email on the association's owner or board roster. We will send you a 6-digit code — no password needed.</p>
+      <form id="f-start" novalidate>
+        <label for="l-email">Email</label><input id="l-email" type="email" name="email" autocomplete="email" required>
+        <div style="margin-top:16px"><button class="btn navy" type="submit">Email me a code</button></div>
+        <div class="msg" role="status"></div>
+      </form>
+      <form id="f-verify" hidden novalidate>
+        <p class="muted" id="code-note"></p>
+        <label for="l-code">6-digit code</label><input id="l-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn navy" type="submit">Sign in</button><button class="btn ghost" type="button" id="b-back">Use another email</button></div>
+        <div class="msg" role="status"></div>
+      </form>
+      <p class="small" style="margin-top:18px">Not on the roster yet? <a class="link" href="/#contact">Contact the Secretary</a> to be added. You can still <a class="link" href="/#requests">submit a request</a> without signing in.</p>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="v-app" class="shell" hidden>
+    <aside class="side" id="side"></aside>
+    <section id="pane" style="padding:0" aria-live="polite"></section>
+  </div>
+</main>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true"><div class="panel" id="drawer-panel"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/common.js?v=1.0.2"></script>
+<script src="/assets/portal.js?v=1.0.2"></script>
+</body>
+</html>
