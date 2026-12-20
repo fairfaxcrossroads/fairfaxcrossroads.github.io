@@ -1,7 +1,7 @@
 /* Public site: loads live association data and handles the public forms. */
 (function () {
   var E = FC.esc;
-  var data = null, docFilter = 'All';
+  var data = null;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -58,55 +58,6 @@
     } else bar.hidden = true;
   }
 
-  /* ── meetings ── */
-  function meetingCard(m, past) {
-    var d = new Date(m.startsAt), valid = !isNaN(d);
-    var parts = valid ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }).formatToParts(d) : [];
-    var get = function (t) { var p = parts.filter(function (x) { return x.type === t; })[0]; return p ? p.value : ''; };
-    var cancelled = m.status === 'cancelled';
-    var links = [];
-    if (m.agendaUrl && FC.safeUrl(m.agendaUrl)) links.push('<a class="link" target="_blank" rel="noopener" href="' + E(FC.safeUrl(m.agendaUrl)) + '">Agenda</a>');
-    if (m.minutesUrl && FC.safeUrl(m.minutesUrl)) links.push('<a class="link" target="_blank" rel="noopener" href="' + E(FC.safeUrl(m.minutesUrl)) + '">Minutes</a>');
-    if (!past && m.virtualLink && FC.safeUrl(m.virtualLink) && !cancelled) links.push('<a class="link" target="_blank" rel="noopener" href="' + E(FC.safeUrl(m.virtualLink)) + '">Join online</a>');
-    return '<div class="card meeting"><div class="date"><div class="m">' + E(get('month')) + '</div><div class="d">' + E(get('day')) + '</div><div class="y">' + E(get('year')) + '</div></div>' +
-      '<div><h3 style="margin:0">' + E(m.title) + ' ' + (m.type ? '<span class="tag">' + E(m.type) + '</span>' : '') + (cancelled ? ' <span class="tag bad">Cancelled</span>' : '') + '</h3>' +
-      '<p class="muted" style="margin:4px 0 0">' + E(valid ? FC.date(m.startsAt, true) + ' ET' : m.startsAt) + (m.location ? ' · ' + E(m.location) : '') + '</p>' +
-      (m.notes ? '<p style="margin:6px 0 0;white-space:pre-wrap">' + E(m.notes) + '</p>' : '') +
-      (links.length ? '<p style="margin:8px 0 0">' + links.join(' · ') + '</p>' : '') + '</div>' +
-      '<div class="act">' + (!past && !cancelled && valid ? '<button class="btn ghost small" type="button" data-ics="' + E(m.id) + '">Add to calendar</button>' : '') + '</div></div>';
-  }
-  function renderMeetings(list) {
-    var now = Date.now() - 3 * 3600e3;
-    var up = list.filter(function (m) { return new Date(m.startsAt).getTime() >= now; });
-    var past = list.filter(function (m) { return new Date(m.startsAt).getTime() < now; }).reverse();
-    $('#meet-up').innerHTML = up.length ? up.map(function (m) { return meetingCard(m); }).join('') : '<div class="empty">No meetings are scheduled right now. Notices will be posted here and emailed to subscribers.</div>';
-    $('#meet-past-wrap').hidden = !past.length;
-    $('#meet-past').innerHTML = past.map(function (m) { return meetingCard(m, true); }).join('');
-    $$('[data-ics]').forEach(function (b) {
-      b.onclick = function () { FC.ics(list.filter(function (m) { return m.id === b.getAttribute('data-ics'); })[0]); };
-    });
-  }
-
-  /* ── documents ── */
-  function renderDocs() {
-    var docs = (data && data.documents) || [];
-    var cats = ['All'].concat(docs.map(function (d) { return d.category || 'Other'; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
-    $('#doc-filters').innerHTML = docs.length > 3 ? cats.map(function (c) { return '<button type="button" class="chip' + (c === docFilter ? ' on' : '') + '" data-cat="' + E(c) + '">' + E(c) + '</button>'; }).join('') : '';
-    $$('#doc-filters .chip').forEach(function (b) { b.onclick = function () { docFilter = b.getAttribute('data-cat'); renderDocs(); }; });
-    var shown = docs.filter(function (d) { return docFilter === 'All' || (d.category || 'Other') === docFilter; });
-    if (!shown.length) { $('#doc-list').innerHTML = '<div class="empty">Documents will be published as they are approved for distribution.</div>'; return; }
-    $('#doc-list').innerHTML = shown.map(function (d) {
-      var action;
-      if (d.visibility === 'public' && FC.safeUrl(d.url)) action = '<a class="btn ghost small" target="_blank" rel="noopener" href="' + E(FC.safeUrl(d.url)) + '">Open</a>';
-      else if (d.visibility === 'board') action = '<span class="tag grey">Board only</span>';
-      else action = '<a class="btn ghost small" href="/portal/?doc=' + encodeURIComponent(d.id) + '">🔒 Sign in to view</a>';
-      return '<div class="card doc"><div class="ic" aria-hidden="true">📄</div><div class="grow"><h4>' + E(d.title) + '</h4>' +
-        '<div class="small">' + E(d.category || 'Other') + (d.effectiveDate ? ' · Effective ' + E(d.effectiveDate) : '') +
-        (d.visibility === 'owners' ? ' · <span class="tag gold">Owners</span>' : '') + '</div>' +
-        (d.description ? '<p style="margin:6px 0 0">' + E(d.description) + '</p>' : '') + '</div><div>' + action + '</div></div>';
-    }).join('');
-  }
-
   function fillSelect(sel, items) {
     if (!items || !items.length) return;
     var cur = sel.value;
@@ -119,8 +70,6 @@
     applySettings(d.settings || {});
     renderBoard(d.board);
     renderAnnouncements(d.announcements || []);
-    renderMeetings(d.meetings || []);
-    renderDocs();
     fillSelect($('#r-cat'), d.lists && d.lists.requestCategories);
     fillSelect($('#c-topic'), d.contactTopics);
     if (d.version) $('#ver').textContent = 'v' + d.version;
@@ -128,6 +77,7 @@
 
   function load() {
     var cached = FC.get('site');
+    if (cached && (cached.meetings || cached.documents)) { FC.set('site', null); cached = null; }   // older cache held member data
     if (cached) render(cached);
     else fillSelect($('#r-cat'), ['Building / general maintenance', 'HVAC', 'Plumbing / water', 'Electrical / lighting', 'Parking & grounds', 'Snow & ice', 'Security & access', 'Janitorial / trash', 'Records request', 'Architectural / alteration request', 'Assessments & billing', 'Insurance / certificate request', 'Other']);
     if (!FC.configured) return;
@@ -168,6 +118,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     load();
+    if (FC.get('session', true)) $$('[data-member-link]').forEach(function (a) { if (a.classList.contains('btn')) a.textContent = a.textContent.replace('Sign in to view', 'Open'); });
     $$('.tabs button').forEach(function (b) { b.addEventListener('click', function () { showPane(b.getAttribute('data-pane')); }); });
     $$('[data-tab="track"]').forEach(function (a) { a.addEventListener('click', function () { showPane('track'); }); });
     if (location.hash === '#track') { showPane('track'); setTimeout(function () { $('#requests').scrollIntoView(); }, 50); }

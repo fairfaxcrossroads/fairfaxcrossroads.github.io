@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="/assets/img/building-summer-1920.webp" type="image/webp" media="(min-width: 761px)">
 <meta name="theme-color" content="#122b47">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=1.0.3">
-<script src="/assets/config.js?v=1.0.3"></script>
+<link rel="stylesheet" href="/assets/style.css?v=1.0.4">
+<script src="/assets/config.js?v=1.0.4"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -45,8 +45,8 @@
 
 <div class="quick"><div class="wrap"><div class="grid four">
   <a class="card" href="#requests"><div class="ic" aria-hidden="true">🛠</div><h3>Building request</h3><p>Report a maintenance or building issue and get a ticket number.</p></a>
-  <a class="card" href="#documents"><div class="ic" aria-hidden="true">📄</div><h3>Documents</h3><p>Bylaws, declaration, rules, budgets and minutes.</p></a>
-  <a class="card" href="#meetings"><div class="ic" aria-hidden="true">📅</div><h3>Meetings</h3><p>Board and annual meetings, agendas and minutes.</p></a>
+  <a class="card" href="/portal/?view=documents" data-member-link><div class="ic" aria-hidden="true">📄</div><h3>Documents <span class="tag gold">Owners</span></h3><p>Bylaws, declaration, rules, budgets and minutes.</p></a>
+  <a class="card" href="/portal/?view=meetings" data-member-link><div class="ic" aria-hidden="true">📅</div><h3>Meetings <span class="tag gold">Owners</span></h3><p>Board and annual meetings, agendas and minutes.</p></a>
   <a class="card" href="#subscribe"><div class="ic" aria-hidden="true">✉</div><h3>Get notices</h3><p>Receive association announcements by email.</p></a>
 </div></div></div>
 
@@ -84,19 +84,26 @@
 </div></section>
 
 <section id="meetings"><div class="wrap">
-  <div class="eyebrow dark">Governance</div>
+  <div class="eyebrow dark">Governance · Owners only</div>
   <h2>Meetings &amp; Notices</h2>
-  <p class="lead">Upcoming board and owner meetings. Add a meeting to your calendar, or open the agenda and minutes when they are posted.</p>
-  <div class="list" id="meet-up"><div class="empty">Meeting dates will be posted here.</div></div>
-  <details id="meet-past-wrap" hidden style="margin-top:22px"><summary class="link" style="cursor:pointer">Past meetings &amp; minutes</summary><div class="list" id="meet-past"></div></details>
+  <p class="lead">Board and owner meeting dates, locations, online meeting links, agendas and minutes are available to unit owners and the board.</p>
+  <div class="locked card">
+    <div class="lock-ic" aria-hidden="true">🔒</div>
+    <div class="grow"><h3>Sign in to see meetings</h3><p>Use the email on the association's owner roster. We email you a 6-digit code; no password needed. You can add meetings to your calendar from the portal.</p></div>
+    <div><a class="btn navy" href="/portal/?view=meetings" data-member-link>Sign in to view meetings</a></div>
+  </div>
 </div></section>
 
 <section class="alt" id="documents"><div class="wrap">
-  <div class="eyebrow dark">For Property Owners</div>
+  <div class="eyebrow dark">For Property Owners · Owners only</div>
   <h2>Document Library</h2>
-  <p class="lead">Governing documents, policies, budgets and minutes. Documents marked <span class="tag gold">Owners</span> open after you sign in with the email on the owner roster.</p>
-  <div class="filters" id="doc-filters"></div>
-  <div class="list" id="doc-list"><div class="empty">Documents will be published as they are approved for distribution.</div></div>
+  <p class="lead">Governing documents, rules and policies, budgets and financials, insurance certificates and meeting minutes are kept in a secure library for owners and the board.</p>
+  <div class="locked card">
+    <div class="lock-ic" aria-hidden="true">🔒</div>
+    <div class="grow"><h3>Sign in to open documents</h3><p>Documents are never shared by public link. Each one opens only after you sign in, and every opening is logged for the board.</p></div>
+    <div><a class="btn navy" href="/portal/?view=documents" data-member-link>Sign in to view documents</a></div>
+  </div>
+  <p class="small" style="margin-top:14px">Not on the owner roster yet? <a class="link" href="#contact">Contact the Secretary</a> to be added. A purchaser or lender needing resale documents can also ask through <a class="link" href="#requests">Owner Requests</a> (Records request).</p>
 </div></section>
 
 <section id="requests"><div class="wrap">
@@ -200,7 +207,7 @@
   <div>© <span id="year">2026</span> Fairfax Crossroads. All rights reserved.<div class="small" style="color:#8fa3b6" id="ver"></div></div>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/common.js?v=1.0.3"></script>
-<script src="/assets/site.js?v=1.0.3"></script>
+<script src="/assets/common.js?v=1.0.4"></script>
+<script src="/assets/site.js?v=1.0.4"></script>
 </body>
 </html>

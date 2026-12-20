@@ -149,3 +149,8 @@ table.data tr.click:hover td{background:#f8fbfd}
   .meeting .act{grid-column:1/-1}
 }
 @media print{header.site,.hero .actions,footer.site,.quick{display:none}}
+
+.locked{display:flex;gap:22px;align-items:center;margin-top:26px;border-left:4px solid var(--gold)}
+.locked .grow{flex:1}
+.locked .lock-ic{width:54px;height:54px;border-radius:12px;background:#fbf3e4;display:grid;place-items:center;font-size:24px;flex:none}
+@media(max-width:760px){.locked{flex-direction:column;align-items:flex-start}}

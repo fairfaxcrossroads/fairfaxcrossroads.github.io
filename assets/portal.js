@@ -26,9 +26,12 @@
     $('#v-login').hidden = true; $('#v-app').hidden = false; $('#signout').hidden = false;
     $('#who').textContent = S.user.name + (S.user.role === 'board' ? ' · ' + (S.user.title || 'Board') : (S.user.unit ? ' · Unit ' + S.user.unit : ''));
     buildSide();
-    go(S.user.role === 'board' ? 'dashboard' : 'home');
-    var doc = new URLSearchParams(location.search).get('doc');
-    if (doc) { window.history.replaceState(null, '', location.pathname); openDoc(doc); }
+    var q = new URLSearchParams(location.search), doc = q.get('doc');
+    S.focus = q.get('view');
+    if (doc || S.focus) window.history.replaceState(null, '', location.pathname);
+    if (S.focus === 'meetings' || S.focus === 'documents') go('home');
+    else go(S.user.role === 'board' ? 'dashboard' : 'home');
+    if (doc) openDoc(doc);
   }
 
   function wireLogin() {
@@ -60,8 +63,8 @@
   /* ───────── navigation ───────── */
   var BOARD_NAV = [['dashboard', 'Dashboard'], ['requests', 'Owner requests', 'openRequests'], ['messages', 'Messages', 'newMessages'], '-',
     ['announcements', 'Announcements'], ['meetings', 'Meetings'], ['documents', 'Documents'], '-',
-    ['owners', 'Owner roster'], ['board', 'Board & admins'], ['subscribers', 'Notice subscribers'], '-', ['settings', 'Site settings'], ['activity', 'Activity log'], ['home', 'My owner view']];
-  var OWNER_NAV = [['home', 'My requests & documents']];
+    ['owners', 'Owner roster'], ['board', 'Board & admins'], ['subscribers', 'Notice subscribers'], '-', ['settings', 'Site settings'], ['activity', 'Activity log'], ['home', 'Owner view: meetings & documents']];
+  var OWNER_NAV = [['home', 'My owner portal']];
 
   function buildSide(counts) {
     var nav = S.user.role === 'board' ? BOARD_NAV : OWNER_NAV;
@@ -108,21 +111,42 @@
     }).catch(function (e) { FC.toast(e.message); });
   }
 
+  function meetingsHtml(list) {
+    var now = Date.now() - 3 * 3600e3;
+    var up = list.filter(function (m) { return new Date(m.startsAt).getTime() >= now; });
+    var past = list.filter(function (m) { return new Date(m.startsAt).getTime() < now; }).reverse();
+    function card(m, isPast) {
+      var cancelled = m.status === 'cancelled', links = [];
+      [['agendaUrl', 'Agenda'], ['minutesUrl', 'Minutes']].forEach(function (l) { var u = FC.safeUrl(m[l[0]]); if (u) links.push('<a class="link" target="_blank" rel="noopener" href="' + E(u) + '">' + l[1] + '</a>'); });
+      var v = FC.safeUrl(m.virtualLink); if (v && !isPast && !cancelled) links.push('<a class="link" target="_blank" rel="noopener" href="' + E(v) + '">Join online</a>');
+      return '<div class="card" style="display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div><b style="color:var(--navy)">' + E(m.title) + '</b> ' +
+        (m.type ? '<span class="tag">' + E(m.type) + '</span>' : '') + (cancelled ? ' <span class="tag bad">Cancelled</span>' : '') +
+        '<div class="small">' + E(FC.date(m.startsAt, true)) + ' ET' + (m.location ? ' · ' + E(m.location) : '') + '</div>' +
+        (m.notes ? '<div style="white-space:pre-wrap;margin-top:6px">' + E(m.notes) + '</div>' : '') + (links.length ? '<div style="margin-top:6px">' + links.join(' · ') + '</div>' : '') + '</div>' +
+        (!isPast && !cancelled ? '<button class="btn ghost small" data-ics="' + E(m.id) + '">Add to calendar</button>' : '') + '</div>';
+    }
+    return (up.length ? '<div class="list" style="margin-top:10px">' + up.map(function (m) { return card(m); }).join('') + '</div>' : '<div class="empty">No meetings are scheduled right now.</div>') +
+      (past.length ? '<details style="margin-top:12px"><summary class="link" style="cursor:pointer">Past meetings &amp; minutes (' + past.length + ')</summary><div class="list" style="margin-top:10px">' + past.map(function (m) { return card(m, true); }).join('') + '</div></details>' : '');
+  }
+
   var VIEWS = {};
   VIEWS.home = function () {
     return call('owner.home').then(function (d) {
       var docs = d.documents;
       $('#pane').innerHTML = '<div class="head"><h2>Welcome, ' + E(d.user.name) + '</h2><a class="btn navy small" href="/#requests">+ New request</a></div>' +
         (d.user.unit ? '<p class="muted" style="margin-top:-8px">Unit ' + E(d.user.unit) + (d.user.company ? ' · ' + E(d.user.company) : '') + '</p>' : '') +
-        '<h3 style="color:var(--navy)">Requests for your unit</h3>' + reqTable(d.requests) +
+        '<h3 style="color:var(--navy)" id="sec-meetings">Meetings &amp; notices</h3>' + meetingsHtml(d.meetings || []) +
+        '<h3 style="color:var(--navy);margin-top:34px">Requests for your unit</h3>' + reqTable(d.requests) +
         '<div id="req-detail"></div>' +
-        '<h3 style="color:var(--navy);margin-top:34px">Owner documents</h3>' +
+        '<h3 style="color:var(--navy);margin-top:34px" id="sec-documents">Document library</h3>' +
         (docs.length ? '<div class="list" style="margin-top:10px">' + docs.map(function (x) {
           return '<div class="card doc"><div class="ic">📄</div><div class="grow"><h4>' + E(x.title) + '</h4><div class="small">' + E(x.category) + (x.effectiveDate ? ' · Effective ' + E(x.effectiveDate) : '') +
-            ' · <span class="tag ' + (x.visibility === 'public' ? '' : x.visibility === 'board' ? 'grey' : 'gold') + '">' + E(x.visibility) + '</span></div>' + (x.description ? '<p style="margin:6px 0 0">' + E(x.description) + '</p>' : '') +
+            (x.visibility === 'board' ? ' · <span class="tag grey">Board only</span>' : '') + '</div>' + (x.description ? '<p style="margin:6px 0 0">' + E(x.description) + '</p>' : '') +
             '</div><div>' + ((x.hasFile || x.hasUrl) ? '<button class="btn ghost small" data-doc="' + E(x.id) + '">Open</button>' : '<span class="small">Not attached yet</span>') + '</div></div>';
         }).join('') + '</div>' : '<div class="empty">No documents have been posted yet.</div>');
       $$('[data-doc]').forEach(function (b) { b.onclick = function () { openDoc(b.getAttribute('data-doc')); }; });
+      $$('[data-ics]').forEach(function (b) { b.onclick = function () { FC.ics((d.meetings || []).filter(function (m) { return m.id === b.getAttribute('data-ics'); })[0]); }; });
+      if (S.focus) { var el = $('#sec-' + S.focus); S.focus = null; if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth' }); }, 60); }
       $$('tr[data-ticket]').forEach(function (tr) {
         tr.onclick = function () {
           var r = d.requests.filter(function (x) { return x.ticket === tr.getAttribute('data-ticket'); })[0];
@@ -217,11 +241,11 @@
     meetings: { title: 'Meetings', cols: [['title', 'Title'], ['type', 'Type'], ['startsAt', 'When', 'datetime'], ['location', 'Location'], ['status', 'Status']],
       fields: [['title', 'Title', 'text', 1], ['type', 'Type', ['Board', 'Annual', 'Special', 'Committee', 'Owners']], ['startsAt', 'Starts (Eastern time)', 'datetime', 1], ['endsAt', 'Ends (optional)', 'datetime'],
         ['location', 'Location', 'text'], ['virtualLink', 'Online meeting link', 'url'], ['agendaUrl', 'Agenda link', 'url'], ['minutesUrl', 'Minutes link', 'url'], ['notes', 'Notes', 'textarea'], ['status', 'Status', ['scheduled', 'cancelled', 'draft']]],
-      help: 'Tip: upload the agenda or minutes under Documents (visibility public or owners) and paste its link here.' },
+      help: 'Meetings are shown only to signed-in owners and the board. For agendas and minutes, upload them under Documents; avoid pasting public Drive share links here.' },
     documents: { title: 'Documents', cols: [['title', 'Title'], ['category', 'Category'], ['visibility', 'Visibility'], ['effectiveDate', 'Effective', 'date'], ['status', 'Status']],
-      fields: [['title', 'Title', 'text', 1], ['category', 'Category', 'list:docCategories'], ['visibility', 'Who can open it', ['owners', 'public', 'board']], ['effectiveDate', 'Effective date', 'date'],
+      fields: [['title', 'Title', 'text', 1], ['category', 'Category', 'list:docCategories'], ['visibility', 'Who can open it', ['owners', 'board']], ['effectiveDate', 'Effective date', 'date'],
         ['description', 'Short description', 'textarea'], ['url', 'Link instead of upload (optional)', 'url'], ['status', 'Status', ['active', 'archived']], ['__file', 'Upload file (PDF, Word, up to 30 MB)', 'file']],
-      help: 'Public: anyone can open it. Owners: only signed-in owners and board. Board: board only. Uploaded files are stored in the association\'s Google Drive folder.' },
+      help: 'All documents are members-only. Owners: signed-in owners and board. Board: board only. Files stay private in the association\'s Drive folder and every opening is logged.' },
     owners: { title: 'Owner roster', cols: [['unit', 'Unit'], ['name', 'Name'], ['company', 'Company'], ['email', 'Email'], ['phone', 'Phone'], ['status', 'Status']],
       fields: [['unit', 'Unit / suite', 'text', 1], ['name', 'Name', 'text', 1], ['email', 'Email (used to sign in)', 'email', 1], ['phone', 'Phone', 'text'], ['company', 'Company', 'text'], ['status', 'Status', ['active', 'inactive']]],
       help: 'People on this roster can sign in to the portal with their email to see owner-only documents and their unit\'s requests.' },
