@@ -23,7 +23,12 @@ nav.main a.pill:hover{background:var(--blue);color:#fff}
 .menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:15px}
 
 /* hero */
-.hero{background:linear-gradient(115deg,#102a47f2,#194a70e0),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 80px),linear-gradient(145deg,#d8e5ed,#728ba1);color:#fff;padding:96px 0 104px;position:relative}
+.hero{background-color:#163a5e;background-image:linear-gradient(90deg,#0f2742f0 0%,#12304ed9 38%,#12304e80 64%,#12304e26 100%),url(/assets/img/building-summer-1920.jpg);background-image:linear-gradient(90deg,#0f2742f0 0%,#12304ed9 38%,#12304e80 64%,#12304e26 100%),image-set(url(/assets/img/building-summer-1920.webp) type("image/webp"),url(/assets/img/building-summer-1920.jpg) type("image/jpeg"));background-size:cover;background-position:62% 58%;color:#fff;padding:112px 0 124px;position:relative;min-height:560px}
+.hero h1,.hero p,.hero .eyebrow{text-shadow:0 2px 14px #0a1c3080}
+.hero .credit{position:absolute;right:14px;bottom:12px;font-size:11px;color:#ffffffb3;text-shadow:0 1px 4px #0008}
+.photo{margin:0 0 22px;border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 28px #122b4718;border:1px solid var(--line);background:#e9eff4}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.photo figcaption{font-size:12.5px;color:var(--muted);padding:9px 14px;background:#fff}
 .hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--gold),#e8c88d)}
 .eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800;color:#e6c78d}
 .eyebrow.dark{color:var(--gold-d)}
@@ -137,7 +142,7 @@ table.data tr.click:hover td{background:#f8fbfd}
   .menu-btn{display:block}
   nav.main{display:none;position:absolute;top:78px;left:0;right:0;background:#fff;flex-direction:column;align-items:flex-start;padding:16px 24px;box-shadow:0 10px 20px #122b4714}
   nav.main.open{display:flex}
-  .hero{padding:64px 0 90px}
+  .hero{padding:64px 0 90px;min-height:0;background-image:linear-gradient(180deg,#0f2742e6,#12304ecc 60%,#12304e99),url(/assets/img/building-summer-1100.jpg);background-image:linear-gradient(180deg,#0f2742e6,#12304ecc 60%,#12304e99),image-set(url(/assets/img/building-summer-1100.webp) type("image/webp"),url(/assets/img/building-summer-1100.jpg) type("image/jpeg"));background-position:70% center}
   .grid,.grid.two,.grid.four,.split,form .row,form .row.three{grid-template-columns:1fr}
   section{padding:52px 0}
   .meeting{grid-template-columns:64px 1fr}
