@@ -36,26 +36,34 @@
     }
   }
 
-  /* ── announcements ── */
+  /* ── announcements: headlines only; full text is in the owner portal ── */
   function renderAnnouncements(list) {
     var box = $('#ann-list');
     if (!list || !list.length) { box.innerHTML = '<div class="empty">There are no current announcements.</div>'; return; }
-    var html = list.map(function (a, i) {
-      return '<article class="notice"' + (i >= 4 ? ' data-older hidden' : '') + ' id="a-' + E(a.id) + '">' +
-        '<div class="meta">' + (a.pinned ? '<span class="tag gold">Pinned</span> ' : '') + '<span class="tag">' + E(a.category || 'General') + '</span> · ' + E(FC.date(a.publishedAt)) + '</div>' +
-        '<h3 style="margin-top:6px">' + E(a.title) + '</h3><p class="body">' + E(a.body) + '</p></article>';
+    box.innerHTML = list.map(function (a, i) {
+      return '<a class="notice headline" href="/portal/?view=announcements&amp;a=' + encodeURIComponent(a.id) + '" data-member-link' + (i >= 6 ? ' data-older hidden' : '') + '>' +
+        '<div><div class="meta">' + (a.pinned ? '<span class="tag gold">Latest</span> ' : '') + '<span class="tag">' + E(a.category || 'General') + '</span> · ' + E(FC.date(a.publishedAt)) + '</div>' +
+        '<h3 style="margin-top:6px">' + E(a.title) + '</h3></div><span class="read">🔒 Sign in to read</span></a>';
     }).join('');
-    box.innerHTML = html;
     var more = $('#ann-more');
-    more.hidden = list.length <= 4;
+    more.hidden = list.length <= 6;
     more.querySelector('button').onclick = function () { $$('[data-older]').forEach(function (x) { x.hidden = false; }); more.hidden = true; };
     var pin = list.filter(function (a) { return a.pinned; })[0];
     var bar = $('#pinned');
     if (pin && FC.get('dismiss') !== pin.id) {
-      $('#pinned-title').textContent = pin.title + ':';
-      $('#pinned-text').textContent = pin.body.length > 140 ? pin.body.slice(0, 140) + '…' : pin.body;
+      $('#pinned-title').textContent = pin.title;
+      $('#pinned-text').textContent = '· ' + FC.date(pin.publishedAt);
       bar.hidden = false;
     } else bar.hidden = true;
+    memberLinks();
+  }
+
+  function memberLinks() {
+    if (!FC.get('session', true)) return;
+    $$('[data-member-link]').forEach(function (a) {
+      var r = a.querySelector('.read'); if (r) r.textContent = 'Read →';
+      if (a.classList.contains('btn')) a.textContent = a.textContent.replace(/^Sign in to /, '').replace(/^./, function (c) { return c.toUpperCase(); }).replace('Owner Portal Sign-in', 'Open Owner Portal');
+    });
   }
 
   function fillSelect(sel, items) {
@@ -70,25 +78,17 @@
     applySettings(d.settings || {});
     renderBoard(d.board);
     renderAnnouncements(d.announcements || []);
-    fillSelect($('#r-cat'), d.lists && d.lists.requestCategories);
     fillSelect($('#c-topic'), d.contactTopics);
     if (d.version) $('#ver').textContent = 'v' + d.version;
   }
 
   function load() {
     var cached = FC.get('site');
-    if (cached && (cached.meetings || cached.documents)) { FC.set('site', null); cached = null; }   // older cache held member data
+    if (cached && (cached.meetings || cached.documents || (cached.announcements || []).some(function (a) { return a.body; }))) { FC.set('site', null); cached = null; }   // older cache held member data
     if (cached) render(cached);
-    else fillSelect($('#r-cat'), ['Building / general maintenance', 'HVAC', 'Plumbing / water', 'Electrical / lighting', 'Parking & grounds', 'Snow & ice', 'Security & access', 'Janitorial / trash', 'Records request', 'Architectural / alteration request', 'Assessments & billing', 'Insurance / certificate request', 'Other']);
     if (!FC.configured) return;
     FC.call('site', null, { get: true }).then(function (d) { FC.set('site', d); render(d); })
       .catch(function (e) { console.warn('Live data unavailable:', e.message); });
-  }
-
-  /* ── tabs ── */
-  function showPane(name) {
-    $$('.tabs button').forEach(function (b) { var on = b.getAttribute('data-pane') === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    $$('form[data-pane]').forEach(function (f) { f.hidden = f.getAttribute('data-pane') !== name; });
   }
 
   /* ── forms ── */
@@ -106,22 +106,10 @@
     });
   }
 
-  function renderTrack(r) {
-    var idx = FC.STATUS_ORDER.indexOf(r.status === 'Closed' ? 'Resolved' : r.status);
-    var steps = FC.STATUS_ORDER.map(function (s, i) { return '<span class="' + (i <= idx ? 'on' : '') + '" title="' + E(s) + '"></span>'; }).join('');
-    return '<div class="card" style="margin-top:18px;box-shadow:none;background:var(--bg)"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>' + E(r.ticket) + '</b> · ' + E(r.subject) +
-      '<div class="small">' + E(r.category) + ' · Unit ' + E(r.unit) + ' · Submitted ' + E(FC.date(r.createdAt)) + '</div></div><div>' + FC.statusTag(r.status) + '</div></div>' +
-      '<div class="steps">' + steps + '</div><ul class="timeline">' + r.history.slice().reverse().map(function (h) {
-        return '<li><div class="when">' + E(FC.date(h.at, true)) + ' · ' + E(h.status) + '</div>' + (h.note ? '<div style="white-space:pre-wrap">' + E(h.note) + '</div>' : '') + '</li>';
-      }).join('') + '</ul></div>';
-  }
-
   document.addEventListener('DOMContentLoaded', function () {
     load();
-    if (FC.get('session', true)) $$('[data-member-link]').forEach(function (a) { if (a.classList.contains('btn')) a.textContent = a.textContent.replace('Sign in to view', 'Open'); });
-    $$('.tabs button').forEach(function (b) { b.addEventListener('click', function () { showPane(b.getAttribute('data-pane')); }); });
-    $$('[data-tab="track"]').forEach(function (a) { a.addEventListener('click', function () { showPane('track'); }); });
-    if (location.hash === '#track') { showPane('track'); setTimeout(function () { $('#requests').scrollIntoView(); }, 50); }
+    memberLinks();
+    if (location.hash === '#track') location.replace('/portal/');
     var pinned = $('#pinned');
     pinned.addEventListener('dblclick', function () { var p = (data && data.announcements || []).filter(function (a) { return a.pinned; })[0]; if (p) FC.set('dismiss', p.id); pinned.hidden = true; });
 
@@ -130,22 +118,6 @@
       FC.call('unsubscribe', { t: params.get('unsubscribe') }).then(function () { FC.toast('You have been unsubscribed from association notices.'); }).catch(function () {});
       history.replaceState(null, '', location.pathname + location.hash);
     }
-
-    wire('#req-form', 'request.create', function (v) {
-      if (!v.name || !v.unit || !v.subject || !v.description) return 'Please complete your name, unit, subject and details.';
-      if (!FC.validEmail(v.email)) return 'Please enter a valid email so we can send your ticket number.';
-    }, function (form, r, v) {
-      form.reset();
-      FC.showMsg(form, 'Thank you. Your request is ' + r.ticket + '. A confirmation is on its way to ' + v.email + '.', true);
-      $('#t-ticket').value = r.ticket; $('#t-email').value = v.email;
-    });
-
-    wire('#track-form', 'request.status', function (v) {
-      if (!v.ticket || !FC.validEmail(v.email)) return 'Enter the ticket number and the email used on the request.';
-    }, function (form, r) {
-      form.querySelector('.msg').className = 'msg';
-      $('#track-out').innerHTML = renderTrack(r.request);
-    });
 
     wire('#contact-form', 'contact.send', function (v) {
       if (!v.name || !v.message) return 'Please include your name and a message.';

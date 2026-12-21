@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="/assets/img/building-summer-1920.webp" type="image/webp" media="(min-width: 761px)">
 <meta name="theme-color" content="#122b47">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=1.0.4">
-<script src="/assets/config.js?v=1.0.4"></script>
+<link rel="stylesheet" href="/assets/style.css?v=1.0.5">
+<script src="/assets/config.js?v=1.0.5"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,14 +37,14 @@
   <h1>Welcome to Fairfax Crossroads</h1>
   <p data-s="tagline">A central resource for our office condominium community, connecting owners with association information, building resources, and important updates.</p>
   <div class="actions">
-    <a class="btn" href="#requests">Submit an Owner Request</a>
-    <a class="btn outline" href="#track" data-tab="track">Track a Request</a>
+    <a class="btn" href="/portal/?view=new-request" data-member-link>Submit an Owner Request</a>
+    <a class="btn outline" href="/portal/" data-member-link>Owner Portal Sign-in</a>
     <a class="btn outline" href="#contact">Contact the Association</a>
   </div>
 </div></div>
 
 <div class="quick"><div class="wrap"><div class="grid four">
-  <a class="card" href="#requests"><div class="ic" aria-hidden="true">🛠</div><h3>Building request</h3><p>Report a maintenance or building issue and get a ticket number.</p></a>
+  <a class="card" href="/portal/?view=new-request" data-member-link><div class="ic" aria-hidden="true">🛠</div><h3>Building request <span class="tag gold">Owners</span></h3><p>Report a maintenance or building issue and get a ticket number.</p></a>
   <a class="card" href="/portal/?view=documents" data-member-link><div class="ic" aria-hidden="true">📄</div><h3>Documents <span class="tag gold">Owners</span></h3><p>Bylaws, declaration, rules, budgets and minutes.</p></a>
   <a class="card" href="/portal/?view=meetings" data-member-link><div class="ic" aria-hidden="true">📅</div><h3>Meetings <span class="tag gold">Owners</span></h3><p>Board and annual meetings, agendas and minutes.</p></a>
   <a class="card" href="#subscribe"><div class="ic" aria-hidden="true">✉</div><h3>Get notices</h3><p>Receive association announcements by email.</p></a>
@@ -78,9 +78,9 @@
 <section class="alt" id="updates"><div class="wrap">
   <div class="eyebrow dark">Community News</div>
   <h2>Announcements &amp; Updates</h2>
-  <p class="lead">Association announcements, meeting dates, maintenance notices and other information for Fairfax Crossroads owners and occupants.</p>
-  <div id="ann-list"><div class="notice"><h3>Website launch</h3><p class="body">The Fairfax Crossroads website is being prepared. Official association notices will appear here when available.</p></div></div>
-  <div id="ann-more" hidden style="margin-top:16px"><button class="btn ghost small" type="button">Show older announcements</button></div>
+  <p class="lead">Headlines are listed here. The full text of each notice is for owners and the board. Sign in to read it.</p>
+  <div id="ann-list" class="list"><div class="empty">Loading announcements…</div></div>
+  <div id="ann-more" hidden style="margin-top:16px"><button class="btn ghost small" type="button">Show older headlines</button></div>
 </div></section>
 
 <section id="meetings"><div class="wrap">
@@ -103,47 +103,20 @@
     <div class="grow"><h3>Sign in to open documents</h3><p>Documents are never shared by public link. Each one opens only after you sign in, and every opening is logged for the board.</p></div>
     <div><a class="btn navy" href="/portal/?view=documents" data-member-link>Sign in to view documents</a></div>
   </div>
-  <p class="small" style="margin-top:14px">Not on the owner roster yet? <a class="link" href="#contact">Contact the Secretary</a> to be added. A purchaser or lender needing resale documents can also ask through <a class="link" href="#requests">Owner Requests</a> (Records request).</p>
+  <p class="small" style="margin-top:14px">Not on the owner roster yet? <a class="link" href="#contact">Contact the Secretary</a> to be added. A purchaser or lender needing resale documents can <a class="link" href="#contact">contact the Secretary</a>.</p>
 </div></section>
 
 <section id="requests"><div class="wrap">
-  <div class="eyebrow dark">Owner Services</div>
+  <div class="eyebrow dark">Owner Services · Owners only</div>
   <h2>Owner Requests</h2>
-  <p class="lead">Report a building issue, request records or a certificate, or ask the board a question. You get a ticket number by email and can follow its progress here.</p>
+  <p class="lead">Report a building issue, ask for records or a certificate, or raise a question with the board. Requests are submitted and tracked in the owner portal, so only verified owners can file them and only your unit sees their status.</p>
   <div class="card" style="margin-top:14px;border-left:4px solid var(--bad)"><p><b style="color:var(--bad)">Emergency?</b> <span data-s="emergencyNote">For emergencies (fire, flooding, gas, injury), call 911 first, then the building service provider. This website and the association mailboxes are not monitored for emergencies.</span></p></div>
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" class="on" data-pane="new" id="tab-new">New request</button>
-    <button type="button" role="tab" data-pane="track" id="tab-track">Track a request</button>
+  <div class="locked card">
+    <div class="lock-ic" aria-hidden="true">🛠</div>
+    <div class="grow"><h3>Sign in to submit or track a request</h3><p>Use the email on the owner roster. Your name, email and unit are filled in for you, you get a ticket number by email, and every update appears in the portal.</p></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><a class="btn navy" href="/portal/?view=new-request" data-member-link>Sign in to submit a request</a><a class="btn ghost small" href="/portal/" data-member-link>Track my requests</a></div>
   </div>
-  <div class="card" style="border-top-left-radius:0;border-top-right-radius:0;border-top:0">
-    <form id="req-form" data-pane="new" novalidate>
-      <div class="row three">
-        <div><label for="r-name">Your name</label><input id="r-name" name="name" autocomplete="name" required maxlength="100"></div>
-        <div><label for="r-email">Email</label><input id="r-email" name="email" type="email" autocomplete="email" required></div>
-        <div><label for="r-phone">Phone <span class="opt">(optional)</span></label><input id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
-      </div>
-      <div class="row three">
-        <div><label for="r-unit">Unit / suite</label><input id="r-unit" name="unit" required maxlength="40"></div>
-        <div><label for="r-cat">Category</label><select id="r-cat" name="category"></select></div>
-        <div><label for="r-pri">Priority</label><select id="r-pri" name="priority"><option>Routine</option><option value="Urgent">Urgent (not an emergency)</option></select></div>
-      </div>
-      <label for="r-subj">Subject</label><input id="r-subj" name="subject" required maxlength="140" placeholder="e.g. Hallway light out on 2nd floor">
-      <label for="r-desc">Details</label><textarea id="r-desc" name="description" required maxlength="4000" placeholder="Where is it, when did it start, and anything the board or vendor should know."></textarea>
-      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div style="margin-top:18px"><button class="btn navy" type="submit">Submit request</button></div>
-      <div class="msg" role="status"></div>
-    </form>
-    <form id="track-form" data-pane="track" hidden novalidate>
-      <a id="track"></a>
-      <div class="row">
-        <div><label for="t-ticket">Ticket number</label><input id="t-ticket" name="ticket" placeholder="FC-2612-0001" required></div>
-        <div><label for="t-email">Email used on the request</label><input id="t-email" name="email" type="email" required></div>
-      </div>
-      <div style="margin-top:18px"><button class="btn navy" type="submit">Check status</button></div>
-      <div class="msg" role="status"></div>
-      <div id="track-out"></div>
-    </form>
-  </div>
+  <p class="small" style="margin-top:14px">Not on the owner roster yet, or a tenant? <a class="link" href="#contact">Send a message</a> and the board will help.</p>
 </div></section>
 
 <section class="alt" id="board"><div class="wrap">
@@ -207,7 +180,7 @@
   <div>© <span id="year">2026</span> Fairfax Crossroads. All rights reserved.<div class="small" style="color:#8fa3b6" id="ver"></div></div>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/common.js?v=1.0.4"></script>
-<script src="/assets/site.js?v=1.0.4"></script>
+<script src="/assets/common.js?v=1.0.5"></script>
+<script src="/assets/site.js?v=1.0.5"></script>
 </body>
 </html>

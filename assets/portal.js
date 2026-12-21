@@ -27,9 +27,10 @@
     $('#who').textContent = S.user.name + (S.user.role === 'board' ? ' · ' + (S.user.title || 'Board') : (S.user.unit ? ' · Unit ' + S.user.unit : ''));
     buildSide();
     var q = new URLSearchParams(location.search), doc = q.get('doc');
-    S.focus = q.get('view');
+    S.focus = q.get('view'); S.annId = q.get('a');
     if (doc || S.focus) window.history.replaceState(null, '', location.pathname);
-    if (S.focus === 'meetings' || S.focus === 'documents') go('home');
+    if (S.focus === 'new-request') { S.focus = null; go('new-request'); }
+    else if (S.focus === 'meetings' || S.focus === 'documents' || S.focus === 'announcements' || S.focus === 'requests') go('home');
     else go(S.user.role === 'board' ? 'dashboard' : 'home');
     if (doc) openDoc(doc);
   }
@@ -63,8 +64,8 @@
   /* ───────── navigation ───────── */
   var BOARD_NAV = [['dashboard', 'Dashboard'], ['requests', 'Owner requests', 'openRequests'], ['messages', 'Messages', 'newMessages'], '-',
     ['announcements', 'Announcements'], ['meetings', 'Meetings'], ['documents', 'Documents'], '-',
-    ['owners', 'Owner roster'], ['board', 'Board & admins'], ['subscribers', 'Notice subscribers'], '-', ['settings', 'Site settings'], ['activity', 'Activity log'], ['home', 'Owner view: meetings & documents']];
-  var OWNER_NAV = [['home', 'My owner portal']];
+    ['owners', 'Owner roster'], ['board', 'Board & admins'], ['subscribers', 'Notice subscribers'], '-', ['settings', 'Site settings'], ['activity', 'Activity log'], ['home', 'Owner view: news, meetings & documents'], ['new-request', 'File a request']];
+  var OWNER_NAV = [['home', 'My owner portal'], ['new-request', 'New request']];
 
   function buildSide(counts) {
     var nav = S.user.role === 'board' ? BOARD_NAV : OWNER_NAV;
@@ -72,7 +73,7 @@
       if (n === '-') return '<hr>';
       var c = counts && n[2] ? counts[n[2]] : 0;
       return '<button type="button" data-go="' + n[0] + '"' + (S.view === n[0] ? ' class="on"' : '') + '><span>' + E(n[1]) + '</span>' + (c ? '<span class="n">' + c + '</span>' : '') + '</button>';
-    }).join('') + '<hr><button type="button" onclick="location.href=\'/#requests\'"><span>+ New request</span></button>';
+    }).join('');
     $$('#side [data-go]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-go')); }; });
   }
   function go(view) {
@@ -87,7 +88,7 @@
 
   /* ───────── owner view ───────── */
   function reqTable(rows, admin) {
-    if (!rows.length) return '<div class="empty">No requests yet. <a class="link" href="/#requests">Submit one</a>.</div>';
+    if (!rows.length) return '<div class="empty">No requests yet. <a class="link" href="/portal/?view=new-request">Submit one</a>.</div>';
     return '<div class="tablewrap"><table class="data"><thead><tr><th>Ticket</th><th>Subject</th><th>Category</th>' + (admin ? '<th>Unit</th><th>From</th><th>Assigned</th>' : '') +
       '<th>Status</th><th>Updated</th></tr></thead><tbody>' + rows.map(function (r) {
         return '<tr class="click" data-ticket="' + E(r.ticket) + '"><td><b>' + E(r.ticket) + '</b>' + (r.priority === 'Urgent' ? ' <span class="tag bad">Urgent</span>' : '') + '</td><td>' + E(r.subject) + '</td><td>' + E(r.category) + '</td>' +
@@ -129,14 +130,54 @@
       (past.length ? '<details style="margin-top:12px"><summary class="link" style="cursor:pointer">Past meetings &amp; minutes (' + past.length + ')</summary><div class="list" style="margin-top:10px">' + past.map(function (m) { return card(m, true); }).join('') + '</div></details>' : '');
   }
 
+  function annHtml(list) {
+    if (!list.length) return '<div class="empty">There are no current announcements.</div>';
+    return '<div class="list" style="margin-top:10px">' + list.map(function (a, i) {
+      return '<article class="notice" id="ann-' + E(a.id) + '"' + (i >= 4 ? ' data-ann-older hidden' : '') + ' style="margin-top:0"><div class="meta">' + (a.pinned ? '<span class="tag gold">Latest</span> ' : '') +
+        '<span class="tag">' + E(a.category || 'General') + '</span> · ' + E(FC.date(a.publishedAt)) + '</div><h3 style="margin-top:6px">' + E(a.title) + '</h3><p class="body">' + E(a.body) + '</p></article>';
+    }).join('') + '</div>' + (list.length > 4 ? '<button class="btn ghost small" style="margin-top:12px" data-more>Show ' + (list.length - 4) + ' older</button>' : '');
+  }
+
   var VIEWS = {};
+
+  VIEWS['new-request'] = function () {
+    return call('owner.home').then(function (d) {
+      var u = d.user, cats = (d.lists && d.lists.requestCategories) || ['Other'];
+      var fixedUnit = u.role === 'owner' && u.unit;
+      $('#pane').innerHTML = '<div class="head"><h2>New owner request</h2></div>' +
+        '<div class="card" style="border-left:4px solid var(--bad);margin-bottom:16px"><p><b style="color:var(--bad)">Emergency?</b> Call 911 first, then the building service provider. Requests are not monitored around the clock.</p></div>' +
+        '<form id="nr" class="card" novalidate>' +
+        '<div class="row three"><div><label>Name</label><input name="name" value="' + E(u.name) + '" maxlength="100"></div>' +
+        '<div><label>Email</label><input value="' + E(u.email) + '" disabled></div>' +
+        '<div><label>Phone <span class="opt">(optional)</span></label><input name="phone" type="tel" autocomplete="tel"></div></div>' +
+        '<div class="row three"><div><label>Unit / suite</label><input name="unit" value="' + E(u.unit || '') + '"' + (fixedUnit ? ' disabled' : '') + ' maxlength="40"></div>' +
+        '<div><label>Category</label><select name="category">' + cats.map(function (c) { return '<option>' + E(c) + '</option>'; }).join('') + '</select></div>' +
+        '<div><label>Priority</label><select name="priority"><option>Routine</option><option value="Urgent">Urgent (not an emergency)</option></select></div></div>' +
+        '<label>Subject</label><input name="subject" maxlength="140" placeholder="e.g. Hallway light out on 2nd floor">' +
+        '<label>Details</label><textarea name="description" maxlength="4000" placeholder="Where is it, when did it start, and anything the board or vendor should know."></textarea>' +
+        '<div style="margin-top:18px"><button class="btn navy" type="submit">Submit request</button></div><div class="msg" role="status"></div></form>';
+      $('#nr').onsubmit = function (e) {
+        e.preventDefault();
+        var f = e.target, b = f.querySelector('button[type=submit]');
+        var v = { name: f.name.value.trim(), phone: f.phone.value.trim(), unit: f.unit.value.trim(), category: f.category.value, priority: f.priority.value, subject: f.subject.value.trim(), description: f.description.value.trim() };
+        if (!v.unit || !v.subject || !v.description) return FC.showMsg(f, 'Please fill in the unit, subject and details.', false);
+        FC.busy(b, true, 'Submitting…');
+        call('request.create', v).then(function (r) {
+          f.reset(); FC.busy(b, false);
+          FC.showMsg(f, 'Thank you. Your request is ' + r.ticket + '. A confirmation is on its way to ' + u.email + '. You can follow it under "My owner portal".', true);
+          FC.toast('Request ' + r.ticket + ' submitted.');
+        }).catch(function (err) { FC.showMsg(f, err.message, false); FC.busy(b, false); });
+      };
+    });
+  };
   VIEWS.home = function () {
     return call('owner.home').then(function (d) {
       var docs = d.documents;
-      $('#pane').innerHTML = '<div class="head"><h2>Welcome, ' + E(d.user.name) + '</h2><a class="btn navy small" href="/#requests">+ New request</a></div>' +
+      $('#pane').innerHTML = '<div class="head"><h2>Welcome, ' + E(d.user.name) + '</h2><button class="btn navy small" data-go3="new-request">+ New request</button></div>' +
         (d.user.unit ? '<p class="muted" style="margin-top:-8px">Unit ' + E(d.user.unit) + (d.user.company ? ' · ' + E(d.user.company) : '') + '</p>' : '') +
-        '<h3 style="color:var(--navy)" id="sec-meetings">Meetings &amp; notices</h3>' + meetingsHtml(d.meetings || []) +
-        '<h3 style="color:var(--navy);margin-top:34px">Requests for your unit</h3>' + reqTable(d.requests) +
+        '<h3 style="color:var(--navy)" id="sec-announcements">Announcements &amp; updates</h3>' + annHtml(d.announcements || []) +
+        '<h3 style="color:var(--navy);margin-top:34px" id="sec-meetings">Meetings &amp; notices</h3>' + meetingsHtml(d.meetings || []) +
+        '<h3 style="color:var(--navy);margin-top:34px" id="sec-requests">Requests for your unit</h3>' + reqTable(d.requests) +
         '<div id="req-detail"></div>' +
         '<h3 style="color:var(--navy);margin-top:34px" id="sec-documents">Document library</h3>' +
         (docs.length ? '<div class="list" style="margin-top:10px">' + docs.map(function (x) {
@@ -146,7 +187,12 @@
         }).join('') + '</div>' : '<div class="empty">No documents have been posted yet.</div>');
       $$('[data-doc]').forEach(function (b) { b.onclick = function () { openDoc(b.getAttribute('data-doc')); }; });
       $$('[data-ics]').forEach(function (b) { b.onclick = function () { FC.ics((d.meetings || []).filter(function (m) { return m.id === b.getAttribute('data-ics'); })[0]); }; });
-      if (S.focus) { var el = $('#sec-' + S.focus); S.focus = null; if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth' }); }, 60); }
+      $$('[data-go3]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-go3')); }; });
+      $$('[data-more]').forEach(function (b) { b.onclick = function () { $$('[data-ann-older]').forEach(function (x) { x.hidden = false; }); b.remove(); }; });
+      var target = S.annId ? $('#ann-' + S.annId) : (S.focus ? $('#sec-' + S.focus) : null);
+      if (S.annId && target) { target.hidden = false; target.style.boxShadow = '0 0 0 3px var(--gold)'; }
+      S.focus = null; S.annId = null;
+      if (target) setTimeout(function () { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
       $$('tr[data-ticket]').forEach(function (tr) {
         tr.onclick = function () {
           var r = d.requests.filter(function (x) { return x.ticket === tr.getAttribute('data-ticket'); })[0];
