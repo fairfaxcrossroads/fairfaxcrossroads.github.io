@@ -84,6 +84,7 @@
 
   function load() {
     var cached = FC.get('site');
+    if (cached && cached.version !== FC.version) { FC.set('site', null); cached = null; }       // new release: drop the old copy
     if (cached && (cached.meetings || cached.documents || (cached.announcements || []).some(function (a) { return a.body; }))) { FC.set('site', null); cached = null; }   // older cache held member data
     if (cached) render(cached);
     if (!FC.configured) return;
