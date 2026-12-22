@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="/assets/img/building-summer-1920.webp" type="image/webp" media="(min-width: 761px)">
 <meta name="theme-color" content="#122b47">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=1.0.7">
-<script src="/assets/config.js?v=1.0.7"></script>
+<link rel="stylesheet" href="/assets/style.css?v=1.0.9">
+<script src="/assets/config.js?v=1.0.9"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,7 +27,7 @@
   <a class="brand" href="#home"><span class="logo" aria-hidden="true">FC</span><span>FAIRFAX<br>CROSSROADS</span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="mainnav">☰ Menu</button>
   <nav class="main" id="mainnav" aria-label="Main navigation">
-    <a href="#about">About</a><a href="#updates">Updates</a><a href="#meetings">Meetings</a><a href="#documents">Documents</a><a href="#requests">Owner Requests</a><a href="#board">Board</a><a href="#contact">Contact</a><a class="pill" href="/portal/">Owner &amp; Board Sign-in</a>
+    <a href="#about">About</a><a href="#property">Property</a><a href="#updates">Updates</a><a href="#meetings">Meetings</a><a href="#documents">Documents</a><a href="#requests">Owner Requests</a><a href="#board">Board</a><a href="#contact">Contact</a><a class="pill" href="/portal/">Owner &amp; Board Sign-in</a>
   </nav>
 </div></header>
 
@@ -75,6 +75,26 @@
   </div>
 </div></section>
 
+<section id="property" class="gallery-sec"><div class="wrap">
+  <div class="eyebrow dark">Our Property</div>
+  <h2>Fairfax Crossroads Office Park</h2>
+  <div class="gallery">
+    <button type="button" class="g-item g-big" data-full="/assets/img/building-parking-1600.jpg" data-cap="Office buildings and owner parking, Fairfax Crossroads">
+      <picture><source srcset="/assets/img/building-parking-800.webp 800w, /assets/img/building-parking-1600.webp 1600w" sizes="(max-width:760px) 100vw, 60vw" type="image/webp"><img src="/assets/img/building-parking-800.jpg" srcset="/assets/img/building-parking-800.jpg 800w, /assets/img/building-parking-1600.jpg 1600w" sizes="(max-width:760px) 100vw, 60vw" width="800" height="600" loading="lazy" alt="Three-story red-brick office buildings with gabled roofs beside the parking lot, framed by trees"></picture>
+      <span class="g-cap">Buildings &amp; owner parking</span>
+    </button>
+    <button type="button" class="g-item" data-full="/assets/img/building-summer-1920.jpg" data-cap="Fairfax Crossroads entrance sign and buildings in summer">
+      <picture><source srcset="/assets/img/building-summer-1100.webp" type="image/webp"><img src="/assets/img/building-summer-1100.jpg" width="1100" height="631" loading="lazy" alt="Fairfax Crossroads entrance sign in front of the red-brick buildings on a summer day"></picture>
+      <span class="g-cap">Entrance in summer</span>
+    </button>
+    <button type="button" class="g-item" data-full="/assets/img/building-winter.jpg" data-cap="Fairfax Crossroads buildings and sign in winter">
+      <picture><source srcset="/assets/img/building-winter.webp" type="image/webp"><img src="/assets/img/building-winter.jpg" width="640" height="480" loading="lazy" alt="Fairfax Crossroads buildings with arched windows and the street-side sign in winter"></picture>
+      <span class="g-cap">Street view in winter</span>
+    </button>
+  </div>
+</div></section>
+<dialog id="lightbox" aria-label="Photo"><button type="button" class="lb-close" aria-label="Close">×</button><img alt=""><p class="lb-cap"></p></dialog>
+
 <section class="alt" id="updates"><div class="wrap">
   <div class="eyebrow dark">Community News</div>
   <h2>Announcements &amp; Updates</h2>
@@ -103,7 +123,7 @@
     <div class="grow"><h3>Sign in to open documents</h3><p>Documents are never shared by public link. Each one opens only after you sign in, and every opening is logged for the board.</p></div>
     <div><a class="btn navy" href="/portal/?view=documents" data-member-link>Sign in to view documents</a></div>
   </div>
-  <p class="small" style="margin-top:14px">Not on the owner roster yet? <a class="link" href="#contact">Contact the Secretary</a> to be added. A purchaser or lender needing resale documents can <a class="link" href="#contact">contact the Secretary</a>.</p>
+  <p class="small" style="margin-top:14px">Not on the owner roster yet? <a class="link" href="#contact">Contact the Secretary</a> to be added. A purchaser or lender needing resale documents can <a class="link" href="#contact">contact the Secretary</a>; questions about assessments go to the Treasurer.</p>
 </div></section>
 
 <section id="requests"><div class="wrap">
@@ -123,10 +143,11 @@
   <div class="eyebrow dark">Association Leadership</div>
   <h2>Board of Directors</h2>
   <p class="lead">Contact the association through its role-based email addresses.</p>
-  <div class="grid" id="board-grid">
-    <div class="card"><h3>President</h3><p><a class="link" href="mailto:president@fairfaxcrossroads.org">president@fairfaxcrossroads.org</a></p></div>
-    <div class="card"><h3>Vice President</h3><p><a class="link" href="mailto:vp@fairfaxcrossroads.org">vp@fairfaxcrossroads.org</a></p></div>
-    <div class="card"><h3>Secretary</h3><p><a class="link" href="mailto:secretary@fairfaxcrossroads.org">secretary@fairfaxcrossroads.org</a></p></div>
+  <div class="grid four" id="board-grid">
+    <div class="card"><h3>President</h3><p><a class="link" href="mailto:president@fairfaxcrossroads.org">president<wbr>@fairfaxcrossroads.org</a></p></div>
+    <div class="card"><h3>Vice President</h3><p><a class="link" href="mailto:vp@fairfaxcrossroads.org">vp<wbr>@fairfaxcrossroads.org</a></p></div>
+    <div class="card"><h3>Secretary</h3><p><a class="link" href="mailto:secretary@fairfaxcrossroads.org">secretary<wbr>@fairfaxcrossroads.org</a></p></div>
+    <div class="card"><h3>Treasurer</h3><p><a class="link" href="mailto:treasurer@fairfaxcrossroads.org">treasurer<wbr>@fairfaxcrossroads.org</a></p></div>
   </div>
 </div></section>
 
@@ -142,7 +163,7 @@
       </div>
       <div class="row">
         <div><label for="c-unit">Unit / suite <span class="opt">(optional)</span></label><input id="c-unit" name="unit"></div>
-        <div><label for="c-topic">Send to</label><select id="c-topic" name="topic"><option>President</option><option>Vice President</option><option>Secretary</option></select></div>
+        <div><label for="c-topic">Send to</label><select id="c-topic" name="topic"><option>President</option><option>Vice President</option><option>Secretary</option><option>Treasurer</option></select></div>
       </div>
       <label for="c-msg">Message</label><textarea id="c-msg" name="message" required maxlength="4000"></textarea>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -157,6 +178,7 @@
         <p><strong>President</strong><br><a href="mailto:president@fairfaxcrossroads.org">president@fairfaxcrossroads.org</a></p>
         <p><strong>Vice President</strong><br><a href="mailto:vp@fairfaxcrossroads.org">vp@fairfaxcrossroads.org</a></p>
         <p><strong>Secretary</strong><br><a href="mailto:secretary@fairfaxcrossroads.org">secretary@fairfaxcrossroads.org</a></p>
+        <p><strong>Treasurer</strong><br><a href="mailto:treasurer@fairfaxcrossroads.org">treasurer@fairfaxcrossroads.org</a></p>
       </div>
     </div>
     <div class="card" id="subscribe" style="margin-top:22px">
@@ -180,7 +202,7 @@
   <div>© <span id="year">2026</span> Fairfax Crossroads. All rights reserved.<div class="small" style="color:#8fa3b6" id="ver"></div></div>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/common.js?v=1.0.7"></script>
-<script src="/assets/site.js?v=1.0.7"></script>
+<script src="/assets/common.js?v=1.0.9"></script>
+<script src="/assets/site.js?v=1.0.9"></script>
 </body>
 </html>
