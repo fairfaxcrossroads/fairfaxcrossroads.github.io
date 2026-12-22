@@ -17,8 +17,8 @@
 <link rel="preload" as="image" href="/assets/img/building-summer-1920.webp" type="image/webp" media="(min-width: 761px)">
 <meta name="theme-color" content="#122b47">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=1.0.9">
-<script src="/assets/config.js?v=1.0.9"></script>
+<link rel="stylesheet" href="/assets/style.css?v=1.1.0">
+<script src="/assets/config.js?v=1.1.0"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,7 +27,7 @@
   <a class="brand" href="#home"><span class="logo" aria-hidden="true">FC</span><span>FAIRFAX<br>CROSSROADS</span></a>
   <button class="menu-btn" aria-expanded="false" aria-controls="mainnav">☰ Menu</button>
   <nav class="main" id="mainnav" aria-label="Main navigation">
-    <a href="#about">About</a><a href="#property">Property</a><a href="#updates">Updates</a><a href="#meetings">Meetings</a><a href="#documents">Documents</a><a href="#requests">Owner Requests</a><a href="#board">Board</a><a href="#contact">Contact</a><a class="pill" href="/portal/">Owner &amp; Board Sign-in</a>
+    <a href="#about">About</a><a href="#property">Property</a><a href="#updates">Updates</a><a href="#meetings">Meetings</a><a href="#documents">Documents</a><a href="#requests">Owner Requests</a><a href="#board">Board</a><a href="#contact">Contact</a><a href="/portal/?register=1">Register</a><a class="pill" href="/portal/">Owner &amp; Board Sign-in</a>
   </nav>
 </div></header>
 
@@ -123,20 +123,20 @@
     <div class="grow"><h3>Sign in to open documents</h3><p>Documents are never shared by public link. Each one opens only after you sign in, and every opening is logged for the board.</p></div>
     <div><a class="btn navy" href="/portal/?view=documents" data-member-link>Sign in to view documents</a></div>
   </div>
-  <p class="small" style="margin-top:14px">Not on the owner roster yet? <a class="link" href="#contact">Contact the Secretary</a> to be added. A purchaser or lender needing resale documents can <a class="link" href="#contact">contact the Secretary</a>; questions about assessments go to the Treasurer.</p>
+  <p class="small" style="margin-top:14px">Not registered yet? <a class="link" href="/portal/?register=1">Register for the owner portal</a>; the administrator approves each registration. A purchaser or lender needing resale documents can <a class="link" href="#contact">contact the Secretary</a>; questions about assessments go to the Treasurer.</p>
 </div></section>
 
 <section id="requests"><div class="wrap">
   <div class="eyebrow dark">Owner Services · Owners only</div>
   <h2>Owner Requests</h2>
-  <p class="lead">Report a building issue, ask for records or a certificate, or raise a question with the board. Requests are submitted and tracked in the owner portal, so only verified owners can file them and only your unit sees their status.</p>
+  <p class="lead">Report a building issue, ask for records or a certificate, or raise a question with the board. Work orders, architectural requests, violation reports, parking permits and owner information updates are submitted and tracked in the owner portal, so only verified owners and tenants can file them.</p>
   <div class="card" style="margin-top:14px;border-left:4px solid var(--bad)"><p><b style="color:var(--bad)">Emergency?</b> <span data-s="emergencyNote">For emergencies (fire, flooding, gas, injury), call 911 first, then the building service provider. This website and the association mailboxes are not monitored for emergencies.</span></p></div>
   <div class="locked card">
     <div class="lock-ic" aria-hidden="true">🛠</div>
     <div class="grow"><h3>Sign in to submit or track a request</h3><p>Use the email on the owner roster. Your name, email and unit are filled in for you, you get a ticket number by email, and every update appears in the portal.</p></div>
     <div style="display:flex;flex-direction:column;gap:8px"><a class="btn navy" href="/portal/?view=new-request" data-member-link>Sign in to submit a request</a><a class="btn ghost small" href="/portal/" data-member-link>Track my requests</a></div>
   </div>
-  <p class="small" style="margin-top:14px">Not on the owner roster yet, or a tenant? <a class="link" href="#contact">Send a message</a> and the board will help.</p>
+  <p class="small" style="margin-top:14px">New to the portal? <a class="link" href="/portal/?register=1">Register as a unit owner or tenant</a>. The association administrator approves each registration and emails you when access is ready.</p>
 </div></section>
 
 <section class="alt" id="board"><div class="wrap">
@@ -202,7 +202,7 @@
   <div>© <span id="year">2026</span> Fairfax Crossroads. All rights reserved.<div class="small" style="color:#8fa3b6" id="ver"></div></div>
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/assets/common.js?v=1.0.9"></script>
-<script src="/assets/site.js?v=1.0.9"></script>
+<script src="/assets/common.js?v=1.1.0"></script>
+<script src="/assets/site.js?v=1.1.0"></script>
 </body>
 </html>
